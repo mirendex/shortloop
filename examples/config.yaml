@@ -1,0 +1,63 @@
+# Copy, edit, and pass with `shortloop make --config config.yaml` (or set SHORTLOOP_CONFIG).
+# Secrets never go here: each provider names the environment variable that holds its key.
+
+channel:
+  niche: surprising everyday science
+  audience: curious adults scrolling on their phone
+  language: English
+  topics: [food, the human body, home, animals]
+
+llm:
+  provider: anthropic          # anthropic | openai | demo
+  model: claude-opus-5-5
+  effort: medium               # low | medium | high | xhigh | max
+  fallbacks: true              # server-side fallback model when a request is declined
+  api_key_env: ANTHROPIC_API_KEY
+
+# Any OpenAI-compatible endpoint works the same way, for example OpenRouter or a local Ollama:
+# llm:
+#   provider: openai
+#   base_url: https://openrouter.ai/api/v1
+#   model: <model id as OpenRouter lists it>
+#   api_key_env: OPENROUTER_API_KEY
+#
+# llm:
+#   provider: openai
+#   base_url: http://localhost:11434/v1
+#   model: llama3.1
+
+voice:
+  provider: openai             # openai | silent
+  model: gpt-4o-mini-tts
+  voice: alloy
+  api_key_env: OPENAI_API_KEY
+
+render:
+  width: 1080
+  height: 1920
+  fps: 30
+  # font_file: /path/to/Inter-Bold.ttf
+  # music_path: /path/to/loop.mp3
+  music_volume: 0.12
+
+experiments:
+  exploit_share: 0.7           # share of videos that use a proven winner
+  min_group: 3                 # videos per arm before its numbers count
+  max_p: 0.1                   # permutation-test threshold for "proven"
+  dimensions:
+    - name: length
+      arms: [22s, 27s, 33s]
+      metrics: [avg_view_percentage, survival_10s]
+    - name: hook
+      arms: [danger, number, order, myth, stake]
+      metrics: [survival_3s, survival_10s]
+    - name: ending
+      arms: [loop, closed]
+      metrics: [avg_view_percentage, survival_10s]
+    - name: palette
+      arms: [ink, paper, neon]
+      metrics: [survival_3s, avg_view_percentage]
+
+output_dir: output
+database: output/shortloop.db
+script_revisions: 2
