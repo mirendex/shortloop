@@ -13,6 +13,10 @@ dependencies = [
     "json-repair>=0.30",
     "SQLAlchemy>=2.0",
     "typer>=0.12",
+    "skia-python>=87.6",
+    "numpy>=1.24",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
 ]
 
 [project.optional-dependencies]
@@ -36,7 +40,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-shortloop = ["prompts/*.md"]
+shortloop = ["prompts/*.md", "web/static/*"]
 
 [tool.ruff]
 line-length = 110
@@ -52,7 +56,7 @@ plugins = ["pydantic.mypy"]
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = ["json_repair"]
+module = ["json_repair", "skia"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

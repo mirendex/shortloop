@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel
 
 from shortloop.models import Script, Speech, WordTiming, words
@@ -16,6 +18,7 @@ class TimedScene(BaseModel):
     end: float
     headline: str
     narration: str
+    graphic: dict[str, Any] | None = None
 
 
 class Timeline(BaseModel):
@@ -63,6 +66,7 @@ def build_timeline(script: Script, speech: Speech, palette: str) -> Timeline:
                 end=max(end, start + 0.1),
                 headline=scene.headline,
                 narration=scene.narration,
+                graphic=scene.graphic,
             )
         )
     return Timeline(

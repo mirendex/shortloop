@@ -42,6 +42,9 @@ class Scene(BaseModel):
     narration: str = Field(min_length=1, description="What the voice says during the scene.")
     headline: str = Field(default="", description="Short on-screen text, a few words.")
     visual: str = Field(default="", description="What the scene shows, for the renderer or an image model.")
+    graphic: dict[str, Any] | None = Field(
+        default=None, description="The motion graphic for the scene; see shortloop.motion.spec for the kinds."
+    )
 
     @field_validator("narration", "headline", "visual")
     @classmethod

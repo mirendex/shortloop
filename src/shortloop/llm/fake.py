@@ -58,54 +58,81 @@ _DEMO_IDEAS = [
     ("Cold water does not burn more calories", "myth", "a fitness belief turned over", 6.5),
 ]
 
-_DEMO_SCENES = [
-    ("Bread goes stale six times faster in the fridge.", "6x faster", "a loaf next to an open fridge"),
+# (narration, headline, visual, graphic). The base scenes make the shortest video; the extra
+# middle scenes are added in order until the script reaches the requested length.
+DemoRow = tuple[str, str, str, dict[str, object]]
+
+_DEMO_SCENES: list[DemoRow] = [
+    (
+        "Bread goes stale six times faster in the fridge.",
+        "6x faster",
+        "a loaf next to an open fridge",
+        {"kind": "stat", "value": 6, "suffix": "x", "label": "faster staling in the fridge"},
+    ),
     (
         "Cold makes starch crystallise, the same thing that happens over days on the counter.",
         "starch crystallises",
         "starch molecules locking together",
+        {"kind": "kinetic", "text": "Starch turns back into crystals", "highlight": "crystals"},
     ),
     (
-        "At fridge temperature that process runs at its fastest.",
-        "fridge = fastest",
-        "a thermometer at 4 degrees",
+        "So stale bread is not dry bread, the crumb is turning back into crystals.",
+        "not dry, crystals",
+        "a close-up of crumb texture",
+        {"kind": "myth", "claim": "Stale bread has simply dried out", "verdict": "myth"},
     ),
     (
         "Freeze the slices instead and they toast back to fresh in two minutes.",
         "freeze, then toast",
         "frozen slices going into a toaster",
+        {
+            "kind": "list",
+            "title": "Do this instead",
+            "items": ["Slice the loaf", "Freeze the slices", "Toast for two minutes"],
+        },
     ),
 ]
 
-
-# Middle scenes the demo adds, in order, until the script reaches the requested length.
-_DEMO_EXTRA = [
+_DEMO_EXTRA: list[DemoRow] = [
     (
-        "A loaf on the counter stays soft for about three days.",
-        "3 days on the counter",
-        "a loaf on a wooden board",
-    ),
-    (
-        "In the fridge the same loaf feels dry after one night.",
-        "dry by morning",
-        "a hand squeezing a hard slice",
-    ),
-    (
-        "It is not losing water, the crumb is turning back into crystals.",
-        "not water, crystals",
-        "a close-up of crumb texture",
+        "A fresh loaf is about forty percent water, and that water barely leaves.",
+        "40% water",
+        "a loaf on a kitchen scale",
+        {"kind": "ring", "value": 40, "label": "of a fresh loaf is water"},
     ),
     (
         "Mould does slow down in the cold, which is why the myth survives.",
         "why the myth lives",
         "a mouldy slice beside a fresh one",
+        {
+            "kind": "compare",
+            "title": "Days until mould",
+            "items": [{"label": "Counter", "value": 4}, {"label": "Fridge", "value": 12}],
+        },
     ),
     (
-        "Bakeries never store bread in a fridge for exactly this reason.",
+        "But for softness the fridge is the worst place in the kitchen.",
+        "worst for softness",
+        "bread in four places around a kitchen",
+        {
+            "kind": "bars",
+            "title": "Days it stays soft",
+            "items": [
+                {"label": "Fridge", "value": 0.5},
+                {"label": "Counter", "value": 3},
+                {"label": "Bread bin", "value": 4},
+            ],
+            "highlight": 0,
+        },
+    ),
+    (
+        "Bakers have one rule for it: never chill bread you plan to eat soon.",
         "bakers know",
         "a baker sliding loaves onto a shelf",
+        {"kind": "quote", "text": "Never chill bread you plan to eat soon"},
     ),
 ]
+
 _BUDGET = re.compile(r"about (\d+) spoken words")
 
 
@@ -148,12 +175,12 @@ class DemoLLM:
         budget = int(match.group(1)) if match else 0
         rows = list(_DEMO_SCENES)
         extra = iter(_DEMO_EXTRA)
-        while budget and sum(len(words(n)) for n, _, _ in rows) < 0.85 * budget:
+        while budget and sum(len(words(row[0])) for row in rows) < 0.85 * budget:
             row = next(extra, None)
             if row is None:
                 break
             rows.insert(len(rows) - 1, row)
-        scenes = [{"narration": n, "headline": h, "visual": v} for n, h, v in rows]
+        scenes = [{"narration": n, "headline": h, "visual": v, "graphic": g} for n, h, v, g in rows]
         if loop:
             scenes[-1]["narration"] = "Freeze the slices instead, because in the fridge"
         return {"title": fields.get("idea", _DEMO_IDEAS[0][0]), "scenes": scenes}

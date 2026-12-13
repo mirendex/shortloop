@@ -123,6 +123,14 @@ class Repository:
             session.add(row)
             session.commit()
 
+    def metrics(self, video_id: str) -> tuple[dict[str, float], list[tuple[float, float]]] | None:
+        """Stored numbers and retention points for one video, or None before any import."""
+        with Session(self._engine) as session:
+            row = session.get(MetricsRow, video_id)
+            if row is None:
+                return None
+            return dict(row.values), [(float(r), float(v)) for r, v in row.curve]
+
     def _measured(self) -> list[tuple[VideoRow, MetricsRow]]:
         query = (
             select(VideoRow, MetricsRow)

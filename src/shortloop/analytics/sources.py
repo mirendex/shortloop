@@ -48,12 +48,17 @@ class JsonFileSource:
     `retention` pairs are (elapsed share of the video, watch ratio).
     """
 
-    def __init__(self, path: str | Path) -> None:
-        self._path = Path(path)
-        raw = json.loads(self._path.read_text(encoding="utf-8"))
+    def __init__(self, data: dict[str, Any]) -> None:
+        if not isinstance(data, dict):
+            raise MetricsError("expected an object keyed by video id")
+        self._data = data
+
+    @classmethod
+    def from_file(cls, path: str | Path) -> JsonFileSource:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
-            raise MetricsError(f"{self._path}: expected an object keyed by video id")
-        self._data: dict[str, Any] = raw
+            raise MetricsError(f"{path}: expected an object keyed by video id")
+        return cls(raw)
 
     def ids(self) -> list[str]:
         return list(self._data)
@@ -62,8 +67,13 @@ class JsonFileSource:
         entry = self._data.get(platform_id)
         if not isinstance(entry, dict):
             return None
-        metrics = {str(k): float(v) for k, v in (entry.get("metrics") or {}).items()}
-        points = [(float(r), float(v)) for r, v in entry.get("retention") or []]
+        try:
+            metrics = {str(k): float(v) for k, v in (entry.get("metrics") or {}).items()}
+            points = [(float(r), float(v)) for r, v in entry.get("retention") or []]
+        except (TypeError, ValueError) as exc:
+            raise MetricsError(
+                f"{platform_id}: metrics must be numbers and retention [ratio, value] pairs"
+            ) from exc
         curve = RetentionCurve(duration_sec, points) if points else None
         return VideoMetrics(platform_id, metrics, curve)
 

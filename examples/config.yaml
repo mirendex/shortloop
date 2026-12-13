@@ -33,9 +33,12 @@ voice:
   api_key_env: OPENAI_API_KEY
 
 render:
+  engine: motion               # motion (animated Skia scenes) | basic (static ffmpeg overlays)
+  workers: 0                   # frame-drawing processes, 0 = one per CPU
   width: 1080
   height: 1920
   fps: 30
+  font: Inter
   # font_file: /path/to/Inter-Bold.ttf
   # music_path: /path/to/loop.mp3
   music_volume: 0.12

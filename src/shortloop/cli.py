@@ -17,7 +17,7 @@ from shortloop.experiments.learning import Leaderboard
 from shortloop.experiments.planner import Planner
 from shortloop.llm.factory import build_llm
 from shortloop.pipeline import Pipeline
-from shortloop.render.ffmpeg import FfmpegRenderer
+from shortloop.render.factory import make_renderer
 from shortloop.store import Repository
 from shortloop.voice.factory import build_voice
 
@@ -51,7 +51,7 @@ def _make(settings: Settings, job: str | None, topic: str | None, arm: list[str]
         settings,
         llm=build_llm(settings.llm),
         voice=build_voice(settings.voice),
-        renderer=FfmpegRenderer(settings.render),
+        renderer=make_renderer(settings.render),
         repository=_repo(settings),
     )
 
@@ -76,7 +76,7 @@ def main(verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False) -> N
 def demo(
     output: Annotated[Path, typer.Option(help="Where to write the demo job.")] = Path("output-demo"),
 ) -> None:
-    """Make one video offline: built-in demo model, silent voice, ffmpeg render. No keys needed."""
+    """Make one video offline: built-in demo model, silent voice, local render. No keys needed."""
     settings = Settings(output_dir=output, database=output / "shortloop.db")
     settings.llm.provider = "demo"
     settings.voice.provider = "silent"
@@ -137,7 +137,7 @@ def import_metrics(
     repo = _repo(settings)
     source: MetricsSource
     if json_file:
-        source = JsonFileSource(json_file)
+        source = JsonFileSource.from_file(json_file)
     elif youtube:
         token = os.environ.get("YOUTUBE_ACCESS_TOKEN")
         if not token:
@@ -178,3 +178,20 @@ def report(config: ConfigOpt = None) -> None:
         typer.echo("\nfindings:")
         for line in lines:
             typer.echo(f"  - {line}")
+
+
+@app.command()
+def serve(
+    config: ConfigOpt = None,
+    host: Annotated[
+        str, typer.Option(help="Interface to bind. There is no auth, keep it local.")
+    ] = "127.0.0.1",
+    port: Annotated[int, typer.Option()] = 8000,
+) -> None:
+    """Run the web panel and the HTTP API."""
+    import uvicorn
+
+    from shortloop.web.app import create_app
+
+    typer.echo(f"shortloop panel on http://{host}:{port}")
+    uvicorn.run(create_app(_settings(config)), host=host, port=port, log_level="warning")

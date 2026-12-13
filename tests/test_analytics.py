@@ -59,7 +59,7 @@ def test_json_source(tmp_path: Path) -> None:
     path.write_text(
         json.dumps({"abc": {"metrics": {"views": 10}, "retention": [[0, 1], [0.5, 0.5], [1, 0.4]]}})
     )
-    source = JsonFileSource(path)
+    source = JsonFileSource.from_file(path)
     metrics = source.fetch("abc", 20)
     assert metrics is not None
     values = metrics.all_metrics()
@@ -67,7 +67,7 @@ def test_json_source(tmp_path: Path) -> None:
     assert source.fetch("missing", 20) is None
     path.write_text("[]")
     with pytest.raises(MetricsError):
-        JsonFileSource(path)
+        JsonFileSource.from_file(path)
 
 
 def test_youtube_source() -> None:

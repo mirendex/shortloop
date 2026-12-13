@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shortloop</title>
+<style>
+  :root {
+    --bg: #0b0f1f; --bg2: #131838; --card: rgba(255,255,255,.045); --line: rgba(255,255,255,.08);
+    --text: #f4f5ff; --muted: #aeb4da; --accent: #2ef2c2; --accent2: #7c6cff; --danger: #ff5470;
+    --warn: #ffc857; --radius: 14px;
+    font-family: "Inter", "Inter Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); min-height: 100vh;
+    background: radial-gradient(1200px 600px at 10% -10%, #24206b 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #0c3b47 0%, transparent 55%),
+                linear-gradient(180deg, var(--bg), var(--bg2));
+    background-attachment: fixed;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 18px 28px;
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
+  }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+  .logo span { color: var(--accent); }
+  .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 4px 10px; border-radius: 99px; }
+  main { display: grid; grid-template-columns: 340px 1fr 380px; gap: 20px; padding: 22px 28px; }
+  @media (max-width: 1250px) { main { grid-template-columns: 1fr; } }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+    margin-bottom: 20px;
+  }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+  h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.01em; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+  input, select, textarea {
+    width: 100%; background: rgba(0,0,0,.25); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 14px;
+  }
+  textarea { min-height: 110px; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12px; }
+  button {
+    background: var(--accent); color: #07121a; border: 0; border-radius: 10px; padding: 10px 14px;
+    font: inherit; font-weight: 700; cursor: pointer; margin-top: 12px; width: 100%;
+  }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .spread { justify-content: space-between; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; text-transform: uppercase;
+    letter-spacing: .04em; white-space: nowrap;
+  }
+  .b-made { background: rgba(124,108,255,.18); color: #c4bcff; }
+  .b-published { background: rgba(255,200,87,.16); color: var(--warn); }
+  .b-measured, .b-done { background: rgba(46,242,194,.15); color: var(--accent); }
+  .b-running, .b-queued { background: rgba(255,255,255,.1); color: var(--text); }
+  .b-failed { background: rgba(255,84,112,.16); color: var(--danger); }
+  .job { padding: 12px 0; border-top: 1px solid var(--line); }
+  .job:first-child { border-top: 0; padding-top: 0; }
+  .steps { display: flex; gap: 4px; margin-top: 8px; }
+  .steps i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.1); }
+  .steps i.on { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .steps i.cached { background: rgba(46,242,194,.4); }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .vcard {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer;
+    background: rgba(255,255,255,.02); transition: border-color .15s, transform .15s;
+  }
+  .vcard:hover { border-color: rgba(46,242,194,.5); transform: translateY(-1px); }
+  .vcard.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .vcard .t { font-weight: 650; margin: 8px 0; line-height: 1.3; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+  .chip b { color: var(--text); font-weight: 600; }
+  video { width: 100%; aspect-ratio: 9/16; max-height: 560px; background: #000; border-radius: 12px; display: block; }
+  .scene { padding: 8px 0; border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.45; }
+  .scene .k { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .dim { margin-bottom: 18px; }
+  .dim:last-child { margin-bottom: 0; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; gap: 10px; margin: 5px 0; font-size: 13px; }
+  .bar .track { height: 10px; background: rgba(255,255,255,.07); border-radius: 5px; overflow: hidden; }
+  .bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 5px; }
+  .bar.lead .fill { background: linear-gradient(90deg, var(--accent), #b9ffe9); }
+  .bar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: rgba(0,0,0,.2); border-radius: 10px; padding: 12px; }
+  .stat .n { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  ul.find { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+  .next { display: flex; flex-wrap: wrap; gap: 8px; }
+  .next .chip { font-size: 12px; padding: 5px 9px; }
+  .mode { color: var(--accent); }
+  .empty { color: var(--muted); font-size: 14px; padding: 24px 0; text-align: center; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #1d2350; border: 1px solid var(--line); padding: 12px 16px; border-radius: 10px; font-size: 14px; display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">short<span>loop</span></div>
+  <span class="pill" id="health">connecting…</span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Make a video</h2>
+      <label for="topic">Topic (optional)</label>
+      <input id="topic" placeholder="Let the model pick one">
+      <div id="armSelects" class="grid2"></div>
+      <button id="makeBtn">Start job</button>
+    </section>
+    <section>
+      <h2>Jobs</h2>
+      <div id="jobs"><div class="empty">No jobs yet</div></div>
+    </section>
+    <section>
+      <h2>Import metrics</h2>
+      <p class="muted" style="margin-top:0">JSON keyed by platform id, the same file <code>import-metrics --json</code> takes.</p>
+      <textarea id="metricsJson" placeholder='{"abc123": {"metrics": {"views": 1200}, "retention": [[0, 1], [0.5, 0.7]]}}'></textarea>
+      <input type="file" id="metricsFile" accept=".json" style="margin-top:8px">
+      <button class="ghost" id="importBtn">Import</button>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <div class="row spread"><h2>Videos</h2><span class="muted" id="videoCount"></span></div>
+      <div id="videos" class="videos"></div>
+    </section>
+    <section>
+      <h2>Experiment report</h2>
+      <div class="stats">
+        <div class="stat"><div class="n" id="sMade">0</div><div class="l">videos made</div></div>
+        <div class="stat"><div class="n" id="sMeasured">0</div><div class="l">measured</div></div>
+        <div class="stat"><div class="n" id="sHalf">-</div><div class="l">half of viewers gone by</div></div>
+      </div>
+      <div id="dims"></div>
+      <h2 style="margin-top:20px">Findings</h2>
+      <ul class="find" id="findings"></ul>
+      <h2 style="margin-top:20px">Next video will use</h2>
+      <div class="next" id="next"></div>
+    </section>
+  </div>
+
+  <div>
+    <section id="detail">
+      <h2>Player</h2>
+      <div class="empty">Pick a video</div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const STEPS = ["plan", "ideas", "script", "speech", "timeline", "render"];
+let selected = null;
+let dimensions = [];
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
+  const body = res.headers.get("content-type")?.includes("json") ? await res.json() : null;
+  if (!res.ok) throw new Error(body?.detail ? JSON.stringify(body.detail) : res.statusText);
+  return body;
+}
+
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => (t.style.display = "none"), 3500);
+}
+
+const chips = (arms) => Object.entries(arms || {}).map(([k, v]) => `<span class="chip">${esc(k)} <b>${esc(v)}</b></span>`).join("");
+const fmt = (metric, v) => metric.endsWith("percentage") ? v.toFixed(1) + "%" : v <= 1.5 ? (v * 100).toFixed(0) + "%" : v.toFixed(2);
+
+async function loadVideos() {
+  const videos = await api("/api/videos");
+  $("videoCount").textContent = videos.length ? `${videos.length} total` : "";
+  $("videos").innerHTML = videos.length ? videos.map((v) => `
+    <div class="vcard ${v.id === selected ? "sel" : ""}" data-id="${esc(v.id)}">
+      <div class="row spread"><span class="badge b-${v.status}">${v.status}</span><span class="muted">${v.duration.toFixed(0)}s</span></div>
+      <div class="t">${esc(v.title)}</div>
+      <div class="chips">${chips(v.arms)}</div>
+    </div>`).join("") : '<div class="empty">Nothing made yet. Start a job on the left.</div>';
+  document.querySelectorAll(".vcard").forEach((el) => el.onclick = () => select(el.dataset.id));
+}
+
+async function select(id) {
+  selected = id;
+  document.querySelectorAll(".vcard").forEach((el) => el.classList.toggle("sel", el.dataset.id === id));
+  const v = await api(`/api/videos/${encodeURIComponent(id)}`);
+  const scenes = (v.script?.scenes || []).map((s, i) => `
+    <div class="scene"><div class="k">${i + 1} · ${esc(s.graphic?.kind || "scene")}</div>${esc(s.narration)}</div>`).join("");
+  const decisions = v.decisions.map((d) => `<tr><td>${esc(d.dimension)} = <b>${esc(d.arm)}</b></td><td><span class="mode">${esc(d.mode)}</span></td></tr>`).join("");
+  const metrics = Object.entries(v.metrics).map(([k, val]) => `<tr><td>${esc(k)}</td><td>${esc(fmt(k, val))}</td></tr>`).join("");
+  $("detail").innerHTML = `
+    <h2>Player</h2>
+    ${v.file ? `<video src="${v.file}" controls playsinline preload="metadata"></video>` : '<div class="empty">The video file is missing</div>'}
+    <h3 style="margin-top:14px">${esc(v.title)}</h3>
+    <div class="row" style="margin-bottom:12px"><span class="badge b-${v.status}">${v.status}</span><span class="muted">${esc(v.platform_id || v.id)}</span></div>
+    ${decisions ? `<h2 style="margin-top:16px">Why these arms</h2><table>${decisions}</table>` : ""}
+    ${metrics ? `<h2 style="margin-top:16px">Metrics</h2><table>${metrics}</table>` : ""}
+    ${v.platform_id ? "" : `<label for="pid">Published as (platform id)</label><input id="pid" placeholder="e.g. a YouTube video id"><button class="ghost" id="pubBtn">Mark published</button>`}
+    ${scenes ? `<h2 style="margin-top:16px">Script</h2>${scenes}` : ""}`;
+  const pub = $("pubBtn");
+  if (pub) pub.onclick = async () => {
+    try {
+      await api(`/api/videos/${encodeURIComponent(id)}/publish`, {method: "POST", body: JSON.stringify({platform_id: $("pid").value.trim()})});
+      toast("Marked as published");
+      await refresh();
+      await select(id);
+    } catch (e) { toast(e.message); }
+  };
+}
+
+async function loadJobs() {
+  const jobs = await api("/api/jobs");
+  $("jobs").innerHTML = jobs.length ? jobs.map((j) => {
+    const done = Object.fromEntries(j.steps.map((s) => [s.name, s.cached]));
+    const bars = STEPS.map((s) => `<i class="${s in done ? (done[s] ? "cached" : "on") : ""}" title="${s}"></i>`).join("");
+    const now = j.status === "running" ? STEPS.find((s) => !(s in done)) : null;
+    return `<div class="job">
+      <div class="row spread"><span>${esc(j.title || j.topic || j.id)}</span><span class="badge b-${j.status}">${j.status}</span></div>
+      <div class="steps">${bars}</div>
+      <div class="muted" style="margin-top:6px">${now ? "now: " + now : j.error ? esc(j.error) : esc(j.id)}</div>
+    </div>`;
+  }).join("") : '<div class="empty">No jobs yet</div>';
+  return jobs.some((j) => j.status === "running" || j.status === "queued");
+}
+
+async function loadReport() {
+  const r = await api("/api/report");
+  dimensions = r.dimensions;
+  $("sMade").textContent = r.made;
+  $("sMeasured").textContent = r.measured;
+  $("sHalf").textContent = r.half_life == null ? "-" : r.half_life.toFixed(0) + "s";
+  $("dims").innerHTML = r.dimensions.map((d) => {
+    const metric = d.metrics[0];
+    const values = d.arms.map((a) => a.means[metric] ?? 0);
+    const max = Math.max(...values, 1e-9);
+    const rows = d.arms.map((a) => {
+      const v = a.means[metric];
+      return `<div class="bar ${a.arm === d.leader ? "lead" : ""}">
+        <span>${esc(a.arm)} <span class="muted">n=${a.n}</span></span>
+        <div class="track"><div class="fill" style="width:${v == null ? 0 : (100 * v / max).toFixed(1)}%"></div></div>
+        <span class="v">${v == null ? "-" : esc(fmt(metric, v))}</span></div>`;
+    }).join("");
+    const lead = d.leader ? `<span class="badge b-done">leader: ${esc(d.leader)}</span>` : '<span class="muted">no leader yet</span>';
+    const sig = d.effects.length ? `<span class="badge b-measured">p=${d.effects[0].p.toFixed(3)}</span>` : "";
+    return `<div class="dim"><div class="row spread"><b>${esc(d.name)} <span class="muted">· ${esc(metric)}</span></b><span class="row">${sig}${lead}</span></div>${rows}</div>`;
+  }).join("");
+  $("findings").innerHTML = r.findings.length ? r.findings.map((f) => `<li>${esc(f)}</li>`).join("") : '<li class="muted">Not enough measured videos for a finding yet.</li>';
+  $("next").innerHTML = r.next.map((d) => `<span class="chip" title="${esc(d.note)}">${esc(d.dimension)} <b>${esc(d.arm)}</b> <span class="mode">${esc(d.mode)}</span></span>`).join("");
+  if (!$("armSelects").dataset.ready) {
+    $("armSelects").innerHTML = r.dimensions.map((d) => `<div><label>${esc(d.name)}</label><select data-dim="${esc(d.name)}">
+      <option value="">planner decides</option>${d.arms.map((a) => `<option>${esc(a.arm)}</option>`).join("")}</select></div>`).join("");
+    $("armSelects").dataset.ready = "1";
+  }
+}
+
+async function refresh() {
+  const [busy] = await Promise.all([loadJobs(), loadVideos(), loadReport()]);
+  return busy;
+}
+
+let timer = null;
+async function poll() {
+  clearTimeout(timer);
+  let busy = false;
+  try { busy = await refresh(); } catch (e) { toast(e.message); }
+  timer = setTimeout(poll, busy ? 1500 : 8000);
+}
+
+$("makeBtn").onclick = async () => {
+  const arms = {};
+  document.querySelectorAll("#armSelects select").forEach((s) => { if (s.value) arms[s.dataset.dim] = s.value; });
+  try {
+    await api("/api/jobs", {method: "POST", body: JSON.stringify({topic: $("topic").value.trim() || null, arms})});
+    $("topic").value = "";
+    toast("Job queued");
+    poll();
+  } catch (e) { toast(e.message); }
+};
+
+$("metricsFile").onchange = async (e) => { const f = e.target.files[0]; if (f) $("metricsJson").value = await f.text(); };
+$("importBtn").onclick = async () => {
+  let data;
+  try { data = JSON.parse($("metricsJson").value); } catch { return toast("That is not valid JSON"); }
+  try {
+    const r = await api("/api/metrics/import", {method: "POST", body: JSON.stringify(data)});
+    toast(`Updated ${r.updated.length}, unknown ${r.unknown.length}`);
+    poll();
+    if (selected) select(selected);
+  } catch (e) { toast(e.message); }
+};
+
+api("/api/health").then((h) => ($("health").textContent = `llm: ${h.llm} · render: ${h.render}`)).catch(() => ($("health").textContent = "offline"));
+poll();
+</script>
+</body>
+</html>

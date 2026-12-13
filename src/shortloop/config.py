@@ -52,16 +52,19 @@ class VoiceConfig(BaseModel):
 
 
 class RenderConfig(BaseModel):
+    # motion: every frame drawn with Skia (animated scenes, transitions); basic: one ffmpeg filter graph.
+    engine: Literal["motion", "basic"] = "motion"
     width: int = 1080
     height: int = 1920
     fps: int = 30
-    font: str = "DejaVu Sans"
+    font: str = "Inter"
     font_file: str | None = None
     music_path: str | None = None
     music_volume: float = Field(default=0.12, ge=0, le=1)
     crf: int = 23
     preset: str = "veryfast"
     ffmpeg: str = "ffmpeg"
+    workers: int = Field(default=0, ge=0, description="Frame-drawing processes; 0 means one per CPU.")
 
 
 class DimensionConfig(BaseModel):

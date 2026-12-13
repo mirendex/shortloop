@@ -17,5 +17,16 @@ Structure:
    - narration: the words spoken
    - headline: 2 to 5 words shown on screen, the key of the scene
    - visual: one line describing what the scene shows
+   - graphic: the animated graphic on screen, one of these shapes:
+     {"kind": "kinetic", "text": "3 to 7 words", "highlight": "one of those words"}
+     {"kind": "stat", "value": 6, "prefix": "", "suffix": "x", "label": "what the number means"}
+     {"kind": "compare", "title": "...", "items": [{"label": "...", "value": 3}, {"label": "...", "value": 12}], "unit": ""}
+     {"kind": "bars", "title": "...", "items": [3 to 5 of {"label": "...", "value": 1}], "unit": "", "highlight": 0}
+     {"kind": "list", "title": "...", "items": ["2 to 4 items of a few words"]}
+     {"kind": "myth", "claim": "the belief in one sentence", "verdict": "myth"}
+     {"kind": "ring", "value": 40, "label": "what the percentage is of"}
+     {"kind": "quote", "text": "a line worth reading on screen"}
+   Show only numbers the narration says. Vary the kinds across scenes; a number counting up is the
+   strongest visual, so use one when the scene has a figure.
 $evidence
-Answer with JSON only: {"title": ..., "scenes": [{"narration": ..., "headline": ..., "visual": ...}]}
+Answer with JSON only: {"title": ..., "scenes": [{"narration": ..., "headline": ..., "visual": ..., "graphic": {...}}]}

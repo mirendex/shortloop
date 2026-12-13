@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from shortloop.models import Script, first_sentence, words
+from shortloop.motion.spec import GraphicError, validate_graphic
 
 MAX_HOOK_WORDS = 9
 MAX_HEADLINE_WORDS = 6
@@ -119,6 +120,17 @@ def ending_shape(script: Script, budget: int) -> str | None:
     return None
 
 
+def bad_graphic(script: Script, budget: int) -> str | None:
+    for index, scene in enumerate(script.scenes, 1):
+        if scene.graphic is None:
+            continue
+        try:
+            validate_graphic(scene.graphic)
+        except GraphicError as exc:
+            return f"Scene {index}'s graphic is not usable ({exc}); fix it or use a kinetic graphic."
+    return None
+
+
 Check = Callable[[Script, int], str | None]
 
 CHECKS: dict[str, Check] = {
@@ -130,8 +142,10 @@ CHECKS: dict[str, Check] = {
     "headline_too_long": headline_too_long,
     "too_many_numbers": too_many_numbers,
     "ending_shape": ending_shape,
+    "bad_graphic": bad_graphic,
 }
-SOFT_CHECKS = {"headline_too_long", "too_many_numbers"}
+# Soft problems are fixed when the model revises anyway; a bad graphic falls back to kinetic type.
+SOFT_CHECKS = {"headline_too_long", "too_many_numbers", "bad_graphic"}
 
 
 def review(script: Script, word_budget: int) -> list[Problem]:
