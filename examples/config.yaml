@@ -24,12 +24,13 @@ llm:
 # llm:
 #   provider: openai
 #   base_url: http://localhost:11434/v1
-#   model: llama3.1
+#   model: qwen3.5:9b
 
+# OpenAI retires its /audio/speech models on 2027-01-06; any server with the same API works here.
 voice:
   provider: openai             # openai | silent
   model: gpt-4o-mini-tts
-  voice: alloy
+  voice: marin
   api_key_env: OPENAI_API_KEY
 
 render:

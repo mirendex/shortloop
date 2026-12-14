@@ -42,7 +42,7 @@ class LLMConfig(BaseModel):
 class VoiceConfig(BaseModel):
     provider: Literal["silent", "openai"] = "silent"
     model: str = "gpt-4o-mini-tts"
-    voice: str = "alloy"
+    voice: str = "marin"
     base_url: str = "https://api.openai.com/v1"
     api_key_env: str | None = "OPENAI_API_KEY"
     words_per_second: float = Field(default=2.6, gt=0.5, lt=6)
