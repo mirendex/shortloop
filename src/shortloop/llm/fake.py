@@ -52,7 +52,7 @@ _TASK = re.compile(r'<task name="([a-z_]+)"')
 _FIELD = re.compile(r"^- (\w[\w ]*): (.*)$", re.MULTILINE)
 
 _DEMO_IDEAS = [
-    ("Bread goes stale faster in the fridge", "myth", "the fridge speeds up staling", 8.0),
+    ("A day on Venus is longer than its year", "fact", "a planet that breaks every rule", 8.5),
     ("Your phone screen is dirtier than a toilet seat", "comparison", "a daily object you trust", 7.5),
     ("Honey found in tombs is still edible", "fact", "food that never spoils", 7.0),
     ("Cold water does not burn more calories", "myth", "a fitness belief turned over", 6.5),
@@ -64,72 +64,74 @@ DemoRow = tuple[str, str, str, dict[str, object]]
 
 _DEMO_SCENES: list[DemoRow] = [
     (
-        "Bread goes stale six times faster in the fridge.",
-        "6x faster",
-        "a loaf next to an open fridge",
-        {"kind": "stat", "value": 6, "suffix": "x", "label": "faster staling in the fridge"},
+        "A day on Venus outlasts its whole year. One turn takes 243 Earth days.",
+        "243-day days",
+        "Venus turning slowly against the Sun",
+        {"kind": "stat", "value": 243, "label": "Earth days in one Venus day"},
     ),
     (
-        "Cold makes starch crystallise, the same thing that happens over days on the counter.",
-        "starch crystallises",
-        "starch molecules locking together",
-        {"kind": "kinetic", "text": "Starch turns back into crystals", "highlight": "crystals"},
+        "Earth's equator spins at almost seventeen hundred kilometres an hour. Venus manages six and a half.",
+        "barely turning",
+        "two globes spinning side by side",
+        {
+            "kind": "compare",
+            "title": "Spin at the equator",
+            "items": [{"label": "Earth", "value": 1670}, {"label": "Venus", "value": 6.5}],
+            "unit": "km/h",
+        },
     ),
     (
-        "So stale bread is not dry bread, the crumb is turning back into crystals.",
-        "not dry, crystals",
-        "a close-up of crumb texture",
-        {"kind": "myth", "claim": "Stale bread has simply dried out", "verdict": "myth"},
+        "And the hottest planet is not Mercury, closest to the Sun. It is Venus, at 465 degrees.",
+        "hotter than Mercury",
+        "the inner planets lined up by heat",
+        {"kind": "myth", "claim": "Mercury is the hottest planet", "verdict": "myth"},
     ),
     (
-        "Freeze the slices instead and they toast back to fresh in two minutes.",
-        "freeze, then toast",
-        "frozen slices going into a toaster",
+        "Stand on the surface and you would feel 92 times our air pressure and watch lead melt.",
+        "no place to land",
+        "a probe glowing on a cracked plain",
         {
             "kind": "list",
-            "title": "Do this instead",
-            "items": ["Slice the loaf", "Freeze the slices", "Toast for two minutes"],
+            "title": "On Venus you would",
+            "items": ["Feel 92x the pressure", "Breathe carbon dioxide", "Watch lead melt"],
         },
     ),
 ]
 
 _DEMO_EXTRA: list[DemoRow] = [
     (
-        "A fresh loaf is about forty percent water, and that water barely leaves.",
-        "40% water",
-        "a loaf on a kitchen scale",
-        {"kind": "ring", "value": 40, "label": "of a fresh loaf is water"},
+        "It even spins backwards, so the Sun comes up in the west.",
+        "sunrise in the west",
+        "a sunrise over a yellow horizon",
+        {"kind": "kinetic", "text": "The Sun rises in the west", "highlight": "west"},
     ),
     (
-        "Mould does slow down in the cold, which is why the myth survives.",
-        "why the myth lives",
-        "a mouldy slice beside a fresh one",
-        {
-            "kind": "compare",
-            "title": "Days until mould",
-            "items": [{"label": "Counter", "value": 4}, {"label": "Fridge", "value": 12}],
-        },
+        "Its air is ninety-six percent carbon dioxide, a blanket that never lets the heat out.",
+        "a heat blanket",
+        "thick yellow clouds wrapping the planet",
+        {"kind": "ring", "value": 96, "label": "of the air is carbon dioxide"},
     ),
     (
-        "But for softness the fridge is the worst place in the kitchen.",
-        "worst for softness",
-        "bread in four places around a kitchen",
+        "No other planet in the solar system comes close to a day that long.",
+        "the slowest day",
+        "planets lined up with clocks",
         {
             "kind": "bars",
-            "title": "Days it stays soft",
+            "title": "One day, in Earth days",
             "items": [
-                {"label": "Fridge", "value": 0.5},
-                {"label": "Counter", "value": 3},
-                {"label": "Bread bin", "value": 4},
+                {"label": "Venus", "value": 243},
+                {"label": "Mercury", "value": 59},
+                {"label": "Mars", "value": 1},
+                {"label": "Earth", "value": 1},
             ],
             "highlight": 0,
         },
     ),
     (
-        "Bakers have one rule for it: never chill bread you plan to eat soon.",
-        "bakers know",
-        "a baker sliding loaves onto a shelf",
-        {"kind": "quote", "text": "Never chill bread you plan to eat soon"},
+        "Astronomers call it our twin, and yet it is the least friendly world nearby.",
+        "Earth's twin",
+        "Earth and Venus side by side",
+        {"kind": "quote", "text": "Our twin is the least friendly world nearby"},
     ),
 ]
 
@@ -182,5 +184,5 @@ class DemoLLM:
             rows.insert(len(rows) - 1, row)
         scenes = [{"narration": n, "headline": h, "visual": v, "graphic": g} for n, h, v, g in rows]
         if loop:
-            scenes[-1]["narration"] = "Freeze the slices instead, because in the fridge"
+            scenes[-1]["narration"] = "Stay long enough for one sunrise and you will see why"
         return {"title": fields.get("idea", _DEMO_IDEAS[0][0]), "scenes": scenes}

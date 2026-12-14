@@ -29,12 +29,14 @@ class Chunk:
     end: float
 
 
-def chunk_words(words: list[WordTiming]) -> list[Chunk]:
+def chunk_words(words: list[WordTiming], cuts: list[float] | None = None) -> list[Chunk]:
+    """Groups of a few words shown together. A group never runs across a cut in `cuts`."""
     groups: list[list[WordTiming]] = []
     group: list[WordTiming] = []
     for word in words:
         chars = sum(len(w.word) + 1 for w in group) + len(word.word)
-        if group and (len(group) >= MAX_WORDS or chars > MAX_CHARS):
+        crosses = bool(group) and any(group[0].start < cut <= word.start for cut in cuts or ())
+        if group and (len(group) >= MAX_WORDS or chars > MAX_CHARS or crosses):
             groups.append(group)
             group = []
         group.append(word)
@@ -53,15 +55,22 @@ def chunk_words(words: list[WordTiming]) -> list[Chunk]:
 
 
 class Captions:
-    def __init__(self, words: list[WordTiming], theme: Theme, fonts: Fonts) -> None:
-        self.chunks = chunk_words(words)
+    def __init__(
+        self, words: list[WordTiming], theme: Theme, fonts: Fonts, cuts: list[float] | None = None
+    ) -> None:
+        self.chunks = chunk_words(words, cuts)
         self.theme = theme
         self.font = fonts.font(SIZE, 850, display=False)
+        self.muted: set[int] = set()
+
+    def chunk_at(self, t: float) -> int | None:
+        return next((i for i, c in enumerate(self.chunks) if c.start <= t < c.end), None)
 
     def draw(self, canvas: skia.Canvas, t: float) -> None:
-        chunk = next((c for c in self.chunks if c.start <= t < c.end), None)
-        if chunk is None:
+        index = self.chunk_at(t)
+        if index is None or index in self.muted:
             return
+        chunk = self.chunks[index]
         theme = self.theme
         texts = [w.word.upper().rstrip(",.;:") or w.word.upper() for w in chunk.words]
         widths = [text_width(self.font, s) for s in texts]

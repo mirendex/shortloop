@@ -7,6 +7,7 @@ send an unusable graphic back to the model with the validation error.
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
@@ -130,3 +131,21 @@ def parse_graphic(raw: dict[str, Any] | None, headline: str, narration: str = ""
             pass
     text = headline.strip() or " ".join(narration.split()[:5]) or "..."
     return Kinetic(text=text[:60])
+
+
+# Kinds whose whole job is to put the spoken line on screen; captions under them would say it twice.
+TEXT_KINDS = frozenset({"kinetic", "quote"})
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+def screen_words(graphic: Graphic) -> set[str]:
+    """Lower-case words the graphic writes on screen, to keep captions from repeating them."""
+    parts: list[str] = []
+    for name, value in graphic.model_dump().items():
+        if name == "kind":
+            continue
+        if isinstance(value, str):
+            parts.append(value)
+        elif isinstance(value, list):
+            parts.extend(v["label"] if isinstance(v, dict) else str(v) for v in value)
+    return set(_WORD.findall(" ".join(parts).lower()))

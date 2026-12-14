@@ -83,13 +83,30 @@ def test_writer_flags_bad_graphic_as_soft() -> None:
 
 def test_demo_script_graphics_are_valid() -> None:
     prompt = (
-        '<task name="script">\n- idea: bread\n'
-        "- length: 40 seconds, about 120 spoken words in total\n- ending: closed"
+        '<task name="script">\n- idea: venus\n'
+        "- length: 40 seconds, about 130 spoken words in total\n- ending: closed"
     )
     text = DemoLLM().complete([{"role": "user", "content": prompt}]).text
     script = Script.model_validate_json(text)
-    kinds = {spec.validate_graphic(s.graphic or {}).kind for s in script.scenes}
-    assert kinds == set(spec.KINDS) - {"bars"} or kinds == set(spec.KINDS)
+    kinds = [spec.validate_graphic(s.graphic or {}).kind for s in script.scenes]
+    assert sorted(kinds) == sorted(spec.KINDS)
+    assert not [p for p in review(script, 130) if p.hard]
+
+
+def test_captions_skip_what_the_scene_already_says() -> None:
+    graphics: list[dict[str, Any] | None] = [
+        {"kind": "kinetic", "text": "Anything at all"},
+        {"kind": "stat", "value": 5, "label": "nothing spoken here"},
+        {"kind": "myth", "claim": "one two three"},
+    ]
+    compositor = FramePainter(_timeline(graphics), RenderConfig(width=108, height=192)).compositor
+    chunks = compositor.captions.chunks
+    shown = [
+        " ".join(w.word for w in c.words) for k, c in enumerate(chunks) if k not in compositor.captions.muted
+    ]
+    # Kinetic type is its own caption; the myth's claim is on screen, its last word is not.
+    assert all(len({compositor.scene_at(w.start) for w in c.words}) == 1 for c in chunks)
+    assert shown == ["one two three,", "four", "four"]
 
 
 def test_easing() -> None:

@@ -322,7 +322,7 @@ def draw_compare(canvas: skia.Canvas, g: spec.Compare, t: float, ctx: SceneConte
         chip = tween(t, 1.35, 0.5, out_back)
         if chip > 0:
             ratio = top / low
-            label = f"{ratio:.1f}x".replace(".0x", "x")
+            label = f"{ratio:.0f}x" if ratio >= 10 else f"{ratio:.1f}x".replace(".0x", "x")
             font = ctx.fonts.font(64, 900)
             cw = text_width(font, label) + 56
             wx = CX + (-1 if winner == 0 else 1) * 235

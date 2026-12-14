@@ -4,6 +4,7 @@ scenes, captions and a progress bar."""
 from __future__ import annotations
 
 import math
+import re
 
 import skia
 
@@ -31,6 +32,7 @@ W, H = 1080, 1920
 CUT_SEC = 0.46  # how long the shutter takes to cross the frame, centred on the cut
 CONTENT = skia.Rect.MakeLTRB(0, 150, W, 1330)
 TRANSITIONS = ("shutter", "zoom", "slide")
+_WORD = re.compile(r"[a-z0-9]+")
 
 
 class Compositor:
@@ -39,7 +41,8 @@ class Compositor:
         self.theme = theme or theme_for(timeline.palette)
         self.fonts = fonts
         self.background = Background(self.theme)
-        self.captions = Captions(timeline.words, self.theme, fonts)
+        self.cuts = [s.start for s in timeline.scenes[1:]]
+        self.captions = Captions(timeline.words, self.theme, fonts, self.cuts)
         self.graphics = [spec.parse_graphic(s.graphic, s.headline, s.narration) for s in timeline.scenes]
         self.contexts = []
         for scene in timeline.scenes:
@@ -49,7 +52,25 @@ class Compositor:
                 if scene.start <= w.start < scene.end
             ]
             self.contexts.append(SceneContext(self.theme, fonts, scene.end - scene.start, words, scene.index))
-        self.cuts = [s.start for s in timeline.scenes[1:]]
+        self.captions.muted = self._repeated_chunks()
+
+    def _repeated_chunks(self) -> set[int]:
+        """Caption chunks that would repeat what the scene already writes on screen.
+
+        Text scenes (kinetic type, quotes) are the caption, so they get none. Elsewhere a chunk is
+        dropped when most of its words are already on screen, as when the voice reads a myth's claim.
+        """
+        screens = [spec.screen_words(g) for g in self.graphics]
+        muted = set()
+        for k, chunk in enumerate(self.captions.chunks):
+            i = self.scene_at(chunk.start)
+            if self.graphics[i].kind in spec.TEXT_KINDS:
+                muted.add(k)
+                continue
+            said = [w for c in chunk.words for w in _WORD.findall(c.word.lower()) if len(w) > 2]
+            if said and sum(w in screens[i] for w in said) / len(said) >= 0.6:
+                muted.add(k)
+        return muted
 
     def scene_at(self, t: float) -> int:
         for i, scene in enumerate(self.timeline.scenes):

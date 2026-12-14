@@ -4,10 +4,10 @@ Generate short vertical videos with an LLM, publish them, and let retention numb
 next video looks like.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="An offline demo video: a count-up stat, a myth stamp, a comparison and a list" width="270">
+  <img src="docs/demo.gif" alt="Demo video about Venus: a count-up number, a speed comparison and a myth stamp" width="270">
 </p>
 
-<p align="center"><a href="docs/demo.mp4">Full demo video with all eight scene types (MP4, 40 s)</a></p>
+<p align="center"><a href="docs/demo.mp4">Full demo video with all eight scene types (MP4, 48 s)</a></p>
 
 shortloop writes a script, voices it, renders a 1080x1920 motion-graphics video with word-by-word
 captions, and records which variant of each creative choice the video used: its length, the kind of
@@ -87,10 +87,11 @@ broken falls back to kinetic type.
 
 Around the scenes: a slow gradient background with drifting light and film grain, three transition
 styles (shutter, zoom, slide) that rotate between cuts, word-by-word captions with a highlight that
-slides to the spoken word, and a progress bar. Frames are drawn with Skia in a pool of worker
-processes and piped to ffmpeg; a 30-second 1080x1920 video takes about as long to render as it lasts
-on four cores. `render.engine: basic` switches to a single ffmpeg filter graph with static
-headlines, for machines where Skia is not available.
+slides to the spoken word, and a progress bar. Captions stay off scenes that already show the
+spoken words, such as kinetic type and quotes, so the same line never appears twice. Frames are
+drawn with Skia in a pool of worker processes and piped to ffmpeg; a 30-second 1080x1920 video
+takes about as long to render as it lasts on four cores. `render.engine: basic` switches to a single
+ffmpeg filter graph with static headlines, for machines where Skia is not available.
 
 ## Quick start
 
